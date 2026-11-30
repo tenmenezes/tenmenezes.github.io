@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Moon, Sun, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useTheme } from '../../hooks/useTheme'
 import { Button } from '../ui/Button'
 import { fadeUp, baseTransition, staggerContainer } from '../../motionConfig'
 import { AnimatedNavLink } from '../ui/AnimatedNavLink'
+import { AnimatedThemeToggler } from '../ui/animated-theme-toggler'
 import profileImg from '../../assets/perfil.jpeg'
 
 const navLinks = [
@@ -17,7 +18,7 @@ const navLinks = [
 ]
 
 export function Navbar() {
-  const { isDark, toggle } = useTheme()
+  const { isDark, setIsDark } = useTheme()
   const { t, i18n } = useTranslation()
   const { pathname } = useLocation()
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -73,25 +74,14 @@ export function Navbar() {
           variants={fadeUp}
           transition={{ ...baseTransition, delay: 0.2 }}
         >
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggle}
+          {/* Troca de tema com revelação circular a partir do botão (Magic UI) */}
+          <AnimatedThemeToggler
+            theme={isDark ? 'dark' : 'light'}
+            onThemeChange={(next) => setIsDark(next === 'dark')}
+            duration={550}
             aria-label={isDark ? t('nav.themeToLight') : t('nav.themeToDark')}
-          >
-            <motion.span
-              key={isDark ? 'sun' : 'moon'}
-              initial={{ opacity: 0, rotate: -90, y: -4 }}
-              animate={{ opacity: 1, rotate: 0, y: 0 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
-            >
-              {isDark ? (
-                <Moon className="h-4 w-4" />
-              ) : (
-                <Sun className="h-4 w-4" />
-              )}
-            </motion.span>
-          </Button>
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/60 bg-background/60 backdrop-blur-sm transition-colors hover:bg-accent hover:text-accent-foreground [&_svg]:h-4 [&_svg]:w-4"
+          />
 
           <Button
             variant="ghost"

@@ -23,5 +23,5 @@ export function useTheme() {
 
   const toggle = () => setIsDark((prev) => !prev)
 
-  return { isDark, toggle }
+  return { isDark, setIsDark, toggle }
 }

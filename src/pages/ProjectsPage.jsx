@@ -4,9 +4,26 @@ import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { baseTransition, fadeUp, staggerContainer } from '../motionConfig'
 import { DotPattern } from '../components/ui/dot-pattern'
+import { SwarmBuildItem } from '../components/ui/SwarmBuild'
+
+// Cada card é construído por um cursor com a tecnologia principal do projeto.
+// `from` é a origem do voo, em fração do tamanho do card.
+const BUILDERS = [
+  { color: '#7c3aed', from: { x: -0.45, y: -0.6 } },
+  { color: '#0284c7', from: { x: 0.35, y: -0.9 } },
+  { color: '#ea580c', from: { x: 1.35, y: -0.6 } },
+]
+
+// Atraso entre um card e outro quando vários entram na tela juntos
+const BUILD_STAGGER = 0.45
+
+// Quantos cards entram na tela juntos: 3 por linha a partir de md, 1 no mobile
+const columnsInView = () =>
+  typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches ? 3 : 1
 
 export function ProjectsPage() {
   const { t } = useTranslation()
+  const columns = columnsInView()
 
   return (
     <main className="border-b border-border/60 bg-background">
@@ -52,32 +69,27 @@ export function ProjectsPage() {
 
       </motion.section>
 
-      {/* Grid */}
-      <motion.section
-       variants={staggerContainer(0.06)}
-       initial="hidden"
-       whileInView="visible"
-       viewport={{ once: true, margin: "-80px" }}
-       className="border-b border-border/60 bg-background"
-      >
-        
+      {/* Grid: cards construídos por cursores colaborativos */}
+      <section className="overflow-x-clip border-b border-border/60 bg-background">
         <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-0 lg:py-14">
-          
-          <motion.div className="grid gap-4 md:grid-cols-3">
-            {projects.map((project) => (
-              <motion.div
-                key={project.slug}
-                variants={fadeUp}
-                transition={baseTransition}
-              >
-                <ProjectCard project={project} />
-              </motion.div>
-            ))}
-          </motion.div>
-        
+          <div className="grid gap-4 md:grid-cols-3">
+            {projects.map((project, index) => {
+              const builder = BUILDERS[index % BUILDERS.length]
+              return (
+                <SwarmBuildItem
+                  key={project.slug}
+                  label={project.tags[0]?.split(' / ')[0] ?? ''}
+                  color={builder.color}
+                  from={builder.from}
+                  delay={(index % columns) * BUILD_STAGGER}
+                >
+                  <ProjectCard project={project} />
+                </SwarmBuildItem>
+              )
+            })}
+          </div>
         </div>
-      
-      </motion.section>
+      </section>
     </main>
   )
 }
