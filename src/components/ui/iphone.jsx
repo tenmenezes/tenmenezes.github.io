@@ -16,6 +16,9 @@ const RADIUS_V = (SCREEN_RADIUS / SCREEN_HEIGHT) * 100
 
 export function Iphone({
   src,
+  fullSrc,
+  fullRef,
+  onFullLoad,
   videoSrc,
   className,
   style,
@@ -63,6 +66,21 @@ export function Iphone({
             borderRadius: `${RADIUS_H}% / ${RADIUS_V}%`,
           }}>
           <img src={src} alt="" className="block size-full object-cover object-top" />
+          {fullSrc && (
+            // Página inteira por cima da primeira dobra: aparece quando carrega (o topo é idêntico)
+            // e é deslocada pela rolagem na página do projeto
+            <img
+              ref={fullRef}
+              src={fullSrc}
+              alt=""
+              decoding="async"
+              onLoad={(e) => {
+                e.currentTarget.style.opacity = '1'
+                onFullLoad?.()
+              }}
+              className="absolute inset-x-0 top-0 block h-auto w-full opacity-0 will-change-transform"
+            />
+          )}
         </div>
       )}
       <svg

@@ -20,37 +20,17 @@ const pt = {
     closeMenu: 'Fechar menu',
   },
   hero: {
-    available: 'Disponível para novos projetos',
-    title: 'Desenvolvedor Web & Backend',
+    title: 'Desenvolvedor Back-end',
     subtitle:
       'Desenvolvedor com foco atual em backend com <strong>C#, .NET, ASP.NET Core e Entity Framework</strong>, criando APIs e sistemas web funcionais, escaláveis e bem estruturados.',
     cta: 'Ver projetos',
-    location: 'Rio de Janeiro - RJ',
-    bio: 'Gosto de transformar ideias em sistemas reais, hoje me especializando em backend com .NET, cuidando da lógica, dos dados e da interface para entregar algo que funcione bem de verdade.',
-    stats: {
-      experience: 'Experiência Pessoal',
-      experienceValue: '+3 anos',
-      projects: 'Projetos Feitos',
-      focus: 'Foco',
-      focusValue: 'Backend · .NET',
-    },
-  },
-  clients: {
-    title: 'Projetos selecionados',
-    description:
-      'Aplicações e sistemas desenvolvidos com foco em prática real, organização de código e evolução contínua como desenvolvedor.',
   },
   capabilities: {
     eyebrow: 'Capacidades',
     title: 'Como posso contribuir',
     description:
       'Construo sistemas web com foco em backend com C# e .NET, desde APIs e banco de dados até a interface, sempre buscando código limpo e aplicações bem estruturadas.',
-    prioritiesTitle: 'O que priorizo',
-    priorities: [
-      'Clareza na interface e na experiência do usuário',
-      'Organização de código e manutenção a longo prazo',
-      'Integração consistente entre as camadas da aplicação',
-    ],
+    focus: 'Foco atual',
   },
   projects: {
     eyebrow: 'Trabalhos selecionados',
@@ -63,14 +43,17 @@ const pt = {
     highlights: 'Destaques',
     visit: 'Visitar Projeto',
     sourceCode: 'Código Fonte',
+    nextProject: 'Próximo projeto',
+    stack: 'Stack',
     mockupAlt: 'Prints de {{title}} em um navegador e em um celular',
   },
   timeline: {
     eyebrow: 'Trajetória',
     title: 'Minha jornada',
     description: 'Uma visão da minha experiência prática e evolução no desenvolvimento de software.',
-    experience: 'Experiência',
-    learning: 'Aprendizado',
+    experience: 'Profissional',
+    learning: 'Acadêmica',
+    goToStep: 'Ir para: {{step}}',
   },
   blog: {
     eyebrow: 'Aprendizado',
@@ -78,8 +61,8 @@ const pt = {
     title: 'Anotações',
     description:
       'Anotações e aprendizados sobre meu desenvolvimento pessoal como profissional, a cada dia me qualificando e me refinando mais para a área, me especializando com foco em aplicações reais e boas práticas.',
-    readNote: 'Ler anotação',
     backToAll: 'Todas as anotações',
+    readingProgress: 'Progresso da leitura',
     readTime: '{{count}} min de leitura',
   },
   contact: {
@@ -96,8 +79,6 @@ const pt = {
     emailPlaceholder: 'voce@exemplo.com',
     projectLabel: 'Detalhes do projeto',
     projectPlaceholder: 'Compartilhe contexto, prazos e quaisquer links que possam ajudar.',
-    consent:
-      'Ao enviar este formulário você concorda em ser contatado sobre sua solicitação. Sem newsletters, sem follow-ups automáticos.',
     submit: 'Enviar mensagem',
     notConfigured: 'Modo dev: reCAPTCHA/EmailJS não configurados. Variáveis ausentes no .env: {{vars}}',
     toast: {
@@ -108,7 +89,7 @@ const pt = {
       captcha: 'Confirme que você não é um robô',
       loading: 'Enviando e-mail...',
       success: 'E-mail enviado com sucesso!',
-      error: 'Algo deu errado 😥',
+      error: 'Algo deu errado. Tente de novo ou envie um e-mail direto.',
     },
   },
   notFound: {

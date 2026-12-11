@@ -1,10 +1,18 @@
-// Prints dos sites no ar, exibidos nos mockups de navegador (desktop) e celular (mobile)
+// Prints dos sites no ar, exibidos nos mockups de navegador (desktop) e celular (mobile).
+// desktop/mobile: a primeira dobra (1200x700 @1.5x e 390x844 @3x). *Full: a página inteira, nas mesmas
+// larguras, que rola dentro do mockup na página do projeto.
 import systemcheckDesktop from '../assets/mockups/system-check-desktop.jpg'
 import systemcheckMobile from '../assets/mockups/system-check-mobile.jpg'
+import systemcheckDesktopFull from '../assets/mockups/system-check-desktop-full.jpg'
+import systemcheckMobileFull from '../assets/mockups/system-check-mobile-full.jpg'
 import brandifyDesktop from '../assets/mockups/brandify-desktop.jpg'
 import brandifyMobile from '../assets/mockups/brandify-mobile.jpg'
+import brandifyDesktopFull from '../assets/mockups/brandify-desktop-full.jpg'
+import brandifyMobileFull from '../assets/mockups/brandify-mobile-full.jpg'
 import fourplayersDesktop from '../assets/mockups/4players-desktop.jpg'
 import fourplayersMobile from '../assets/mockups/4players-mobile.jpg'
+import fourplayersDesktopFull from '../assets/mockups/4players-desktop-full.jpg'
+import fourplayersMobileFull from '../assets/mockups/4players-mobile-full.jpg'
 
 // Campos traduzíveis usam { pt, en } e são resolvidos pelo hook useLocalized
 
@@ -15,7 +23,7 @@ export const projects = [
     role: 'Frontend',
     year: '2025',
     tags: ['Next.js', 'Tailwind CSS', 'AOS.js'],
-    preview: { desktop: systemcheckDesktop, mobile: systemcheckMobile },
+    preview: { desktop: systemcheckDesktop, mobile: systemcheckMobile, desktopFull: systemcheckDesktopFull, mobileFull: systemcheckMobileFull },
     githubURL: 'https://github.com/tenmenezes/SystemCheck',
     liveURL: 'https://systemcheck.vercel.app/',
     summary: {
@@ -59,7 +67,7 @@ export const projects = [
     role: 'Frontend',
     year: '2025',
     tags: ['React', 'Tailwind CSS', 'Framer Motion'],
-    preview: { desktop: brandifyDesktop, mobile: brandifyMobile },
+    preview: { desktop: brandifyDesktop, mobile: brandifyMobile, desktopFull: brandifyDesktopFull, mobileFull: brandifyMobileFull },
     githubURL: 'https://github.com/tenmenezes/Brandify',
     liveURL: 'https://tenmenezes.github.io/Brandify',
     summary: {
@@ -106,7 +114,7 @@ export const projects = [
     role: 'Frontend',
     year: '2025',
     tags: ['HTML5 / CSS3 / JS', 'LocalStorage'],
-    preview: { desktop: fourplayersDesktop, mobile: fourplayersMobile },
+    preview: { desktop: fourplayersDesktop, mobile: fourplayersMobile, desktopFull: fourplayersDesktopFull, mobileFull: fourplayersMobileFull },
     githubURL: 'https://github.com/tenmenezes/4Players',
     liveURL: 'https://tenmenezes.github.io/4Players',
     summary: {

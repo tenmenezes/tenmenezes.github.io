@@ -1,16 +1,16 @@
 import { posts } from '../data/blog'
-import { BlogCard } from '../components/ui/BlogCard'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { baseTransition, fadeUp, staggerContainer } from '../motionConfig'
 import { DotPattern } from '../components/ui/dot-pattern'
+import { RevealTitle } from '../components/motion/RevealTitle'
+import { BlogList } from '../components/ui/BlogList'
 
 export function BlogPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   return (
     <main className="border-b border-border/60 bg-background">
-
       {/* Hero */}
       <motion.section
         variants={staggerContainer(0.08)}
@@ -20,9 +20,9 @@ export function BlogPage() {
       >
         <DotPattern
           cr={1.2}
-          className="absolute inset-0 z-0 text-neutral-700/70 opacity-100 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)] dark:text-neutral-400/35"
+          className="absolute inset-0 z-0 text-neutral-400/60 opacity-100 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)] dark:text-neutral-400/35"
         />
-        <div className="relative z-10 mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-0 lg:py-20">
+        <div className="relative z-10 mx-auto max-w-5xl px-4 py-16 sm:px-6 xl:px-0 lg:py-20">
           <motion.p
             variants={fadeUp}
             transition={baseTransition}
@@ -30,45 +30,27 @@ export function BlogPage() {
           >
             {t('blog.pageEyebrow')}
           </motion.p>
-          <motion.h1
-            variants={fadeUp}
-            transition={baseTransition}
+          <RevealTitle
+            key={i18n.resolvedLanguage}
             className="mb-4 text-2xl font-medium uppercase tracking-[0.2em] text-foreground"
           >
             {t('blog.title')}
-          </motion.h1>
+          </RevealTitle>
           <motion.p
             variants={fadeUp}
             transition={baseTransition}
-            className="max-w-xl text-sm leading-relaxed text-muted-foreground text-justify"
+            className="max-w-xl text-sm leading-relaxed text-muted-foreground"
           >
             {t('blog.description')}
           </motion.p>
         </div>
       </motion.section>
 
-      {/* List */}
-      <motion.section
-        variants={staggerContainer(0.06)}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-80px" }}
-        className="border-b border-border/60 bg-background"
-      >
-        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-0 lg:py-14">
-          <motion.div className="grid gap-4">
-            {posts.map((post) => (
-              <motion.div
-                key={post.slug}
-                variants={fadeUp}
-                transition={baseTransition}
-              >
-                <BlogCard post={post} showCategory />
-              </motion.div>
-            ))}
-          </motion.div>
+      <section className="bg-background">
+        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 xl:px-0 lg:py-14">
+          <BlogList posts={posts} />
         </div>
-      </motion.section>
+      </section>
     </main>
   )
 }

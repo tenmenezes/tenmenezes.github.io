@@ -10,10 +10,12 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { ScrollToTop } from './components/utils/ScrollToTop'
 import { ScrollToHash } from './components/utils/ScrollToHash'
 import { Toaster } from 'sonner'
-import { useEffect } from 'react'
+import { MotionConfig } from 'framer-motion'
 
 export default function App() {
   return (
+    // reducedMotion="user": com movimento reduzido no sistema, as animações do Motion viram cortes
+    <MotionConfig reducedMotion="user">
     <BrowserRouter>
       <ScrollToTop />
       <ScrollToHash />
@@ -39,5 +41,6 @@ export default function App() {
         closeButton
       />
     </BrowserRouter>
+    </MotionConfig>
   )
 }

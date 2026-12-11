@@ -13,6 +13,9 @@ const HEIGHT_PCT = (SCREEN_HEIGHT / SAFARI_HEIGHT) * 100
 
 export function Safari({
   imageSrc,
+  fullSrc,
+  fullRef,
+  onFullLoad,
   videoSrc,
   url,
   mode = "default",
@@ -61,6 +64,21 @@ export function Safari({
             borderRadius: "0 0 11px 11px",
           }}>
           <img src={imageSrc} alt="" className="block size-full object-cover object-top" />
+          {fullSrc && (
+            // Página inteira por cima da primeira dobra: aparece quando carrega (o topo é idêntico)
+            // e é deslocada pela rolagem na página do projeto
+            <img
+              ref={fullRef}
+              src={fullSrc}
+              alt=""
+              decoding="async"
+              onLoad={(e) => {
+                e.currentTarget.style.opacity = '1'
+                onFullLoad?.()
+              }}
+              className="absolute inset-x-0 top-0 block h-auto w-full opacity-0 will-change-transform"
+            />
+          )}
         </div>
       )}
       <svg

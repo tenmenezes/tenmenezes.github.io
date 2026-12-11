@@ -20,37 +20,17 @@ const en = {
     closeMenu: 'Close menu',
   },
   hero: {
-    available: 'Available for new projects',
-    title: 'Web & Backend Developer',
+    title: 'Back-end Developer',
     subtitle:
       'Developer currently focused on backend with <strong>C#, .NET, ASP.NET Core and Entity Framework</strong>, building functional, scalable and well-structured APIs and web systems.',
     cta: 'View projects',
-    location: 'Rio de Janeiro - Brazil',
-    bio: "I enjoy turning ideas into real systems, now specializing in backend with .NET, taking care of the logic, the data and the interface to deliver something that truly works.",
-    stats: {
-      experience: 'Personal Experience',
-      experienceValue: '3+ years',
-      projects: 'Projects Built',
-      focus: 'Focus',
-      focusValue: 'Backend · .NET',
-    },
-  },
-  clients: {
-    title: 'Selected projects',
-    description:
-      'Applications and systems built with a focus on real-world practice, code organization and continuous growth as a developer.',
   },
   capabilities: {
     eyebrow: 'Capabilities',
     title: 'How I can contribute',
     description:
       'I build web systems focused on backend with C# and .NET, from APIs and databases to the interface, always aiming for clean code and well-structured applications.',
-    prioritiesTitle: 'What I prioritize',
-    priorities: [
-      'Clarity in the interface and user experience',
-      'Code organization and long-term maintainability',
-      'Consistent integration between application layers',
-    ],
+    focus: 'Current focus',
   },
   projects: {
     eyebrow: 'Selected work',
@@ -63,14 +43,17 @@ const en = {
     highlights: 'Highlights',
     visit: 'Visit Project',
     sourceCode: 'Source Code',
+    nextProject: 'Next project',
+    stack: 'Stack',
     mockupAlt: 'Screenshots of {{title}} in a browser and on a phone',
   },
   timeline: {
     eyebrow: 'Path',
     title: 'My journey',
     description: 'An overview of my hands-on experience and growth in software development.',
-    experience: 'Experience',
-    learning: 'Learning',
+    experience: 'Professional',
+    learning: 'Academic',
+    goToStep: 'Go to: {{step}}',
   },
   blog: {
     eyebrow: 'Learning',
@@ -78,8 +61,8 @@ const en = {
     title: 'Notes',
     description:
       'Notes and lessons from my growth as a professional, getting more qualified and refined in the field every day, specializing with a focus on real-world applications and best practices.',
-    readNote: 'Read note',
     backToAll: 'All notes',
+    readingProgress: 'Reading progress',
     readTime: '{{count}} min read',
   },
   contact: {
@@ -96,8 +79,6 @@ const en = {
     emailPlaceholder: 'you@example.com',
     projectLabel: 'Project details',
     projectPlaceholder: 'Share context, deadlines and any links that might help.',
-    consent:
-      'By submitting this form you agree to be contacted about your request. No newsletters, no automated follow-ups.',
     submit: 'Send message',
     notConfigured: 'Dev mode: reCAPTCHA/EmailJS not configured. Missing .env variables: {{vars}}',
     toast: {
@@ -108,7 +89,7 @@ const en = {
       captcha: "Please confirm you're not a robot",
       loading: 'Sending email...',
       success: 'Email sent successfully!',
-      error: 'Something went wrong 😥',
+      error: 'Something went wrong. Try again or send an email directly.',
     },
   },
   notFound: {

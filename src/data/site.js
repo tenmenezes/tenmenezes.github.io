@@ -1,13 +1,17 @@
 // Campos traduzíveis usam { pt, en } e são resolvidos pelo hook useLocalized
 
+// focus: a área de atuação atual, exibida com mais peso.
+// tech: chaves de src/data/techIcons.js; secondaryTech: ícones menores; items: o que não tem ícone (conceitos, SQL).
 export const capabilities = [
   {
+    focus: true,
     title: { pt: 'Backend & APIs com .NET', en: 'Backend & APIs with .NET' },
     description: {
       pt: 'Desenvolvimento de APIs e regras de negócio com C# e ASP.NET Core, persistência com Entity Framework e foco em organização, clareza e escalabilidade.',
       en: 'Building APIs and business logic with C# and ASP.NET Core, persistence with Entity Framework and a focus on organization, clarity and scalability.',
     },
-    items: ['C# · ASP.NET Core', 'Entity Framework', 'Java + Spring Boot', 'SQL'],
+    tech: ['csharp', 'dotnet', 'aspnetcore', 'efcore'],
+    items: ['SQL'],
   },
   {
     title: { pt: 'Desenvolvimento Frontend', en: 'Frontend Development' },
@@ -15,8 +19,8 @@ export const capabilities = [
       pt: 'Construção de interfaces modernas com foco em performance, organização e experiência do usuário.',
       en: 'Building modern interfaces focused on performance, organization and user experience.',
     },
+    tech: ['react', 'nextjs'],
     items: [
-      'React / Next.js',
       { pt: 'Componentização', en: 'Componentization' },
       { pt: 'Integração com APIs', en: 'API Integration' },
     ],
@@ -35,7 +39,8 @@ export const capabilities = [
   },
 ]
 
-// Timelines ordenadas do mais recente ao mais antigo
+// Timelines ordenadas do mais recente ao mais antigo; cada uma é um trilho da Trajetória.
+// professionalTimeline: trabalho. learningTimeline: formação acadêmica e estudos.
 
 export const professionalTimeline = [
   {
@@ -63,17 +68,6 @@ export const professionalTimeline = [
   {
     number: '03',
     title: {
-      pt: 'Projetos Acadêmicos — 2024 / 2027',
-      en: 'Academic Projects — 2024 / 2027',
-    },
-    description: {
-      pt: 'Desenvolvimento de projetos práticos durante a graduação e ensino médio técnico, incluindo aplicações web, sistemas com banco de dados e estudos em desenvolvimento Full-Stack.',
-      en: 'Hands-on projects during my degree and technical high school, including web applications, database-driven systems and Full-Stack development studies.',
-    },
-  },
-  {
-    number: '04',
-    title: {
       pt: 'Estagiário de Suporte Técnico · ETERJ — 2024 / 2025',
       en: 'Technical Support Intern · ETERJ — 2024 / 2025',
     },
@@ -99,6 +93,17 @@ export const learningTimeline = [
   {
     number: '02',
     title: {
+      pt: 'Projetos Acadêmicos — 2024 / 2027',
+      en: 'Academic Projects — 2024 / 2027',
+    },
+    description: {
+      pt: 'Desenvolvimento de projetos práticos durante a graduação e ensino médio técnico, incluindo aplicações web, sistemas com banco de dados e estudos em desenvolvimento Full-Stack.',
+      en: 'Hands-on projects during my degree and technical high school, including web applications, database-driven systems and Full-Stack development studies.',
+    },
+  },
+  {
+    number: '03',
+    title: {
       pt: 'Cursos e prática independente — 2024 / atual',
       en: 'Courses and independent practice — 2024 / present',
     },
@@ -108,7 +113,7 @@ export const learningTimeline = [
     },
   },
   {
-    number: '03',
+    number: '04',
     title: {
       pt: 'Ensino Médio Técnico — 2022 / 2024',
       en: 'Technical High School — 2022 / 2024',
@@ -119,5 +124,3 @@ export const learningTimeline = [
     },
   },
 ]
-
-export const clients = ['SystemCheck', 'Brandify', '4 Players']

@@ -33,7 +33,7 @@ export function Navbar() {
       animate="visible"
       variants={staggerContainer(0.06)}
     >
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 lg:px-0">
+      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6 xl:px-0">
         {/* Logo */}
         <motion.div variants={fadeUp} transition={baseTransition}>
           <Link to="/" className="flex items-center gap-2">
@@ -46,7 +46,7 @@ export function Navbar() {
                 decoding="async"
               />
             </div>
-            <div className="flex flex-col text-xs uppercase tracking-[0.25em] text-muted-foreground">
+            <div className="flex flex-col whitespace-nowrap text-xs uppercase tracking-[0.25em] text-muted-foreground">
               <span className="leading-none">Ten Menezes</span>
               <span className="leading-none text-foreground">{t('nav.portfolio')}</span>
             </div>
@@ -54,7 +54,9 @@ export function Navbar() {
         </motion.div>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-6 md:flex">
+        {/* Navegação completa só a partir de lg: entre 768 e 1023px ela não cabe ao lado do logo e das
+            ações (o logo quebrava em três linhas), então até lá vale o menu hambúrguer */}
+        <nav className="hidden items-center gap-6 lg:flex">
           {navLinks.map(({ to, labelKey }, index) => (
             <motion.div
               key={to}
@@ -102,14 +104,14 @@ export function Navbar() {
 
           <Link
             to="/#contact"
-            className="hidden rounded-xl border border-border/70 bg-background/60 px-3 py-3 text-[0.65rem] font-medium uppercase tracking-[0.25em] transition-colors hover:bg-foreground hover:text-background md:inline-flex"
+            className="hidden rounded-xl border border-border/70 bg-background/60 px-3 py-3 text-[0.65rem] font-medium uppercase tracking-[0.25em] transition-colors hover:bg-foreground hover:text-background lg:inline-flex"
           >
             {t('nav.letsTalk')}
           </Link>
 
           {/* Mobile hamburger */}
           <button
-            className="flex h-9 w-9 items-center justify-center md:hidden"
+            className="flex h-9 w-9 items-center justify-center lg:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             aria-expanded={mobileOpen}
@@ -135,9 +137,9 @@ export function Navbar() {
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: 'easeInOut' }}
             style={{ overflow: 'hidden' }}
-            className="border-t border-border/60 bg-background/95 backdrop-blur-xl md:hidden"
+            className="border-t border-border/60 bg-background/95 backdrop-blur-xl lg:hidden"
           >
-            <nav className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-4">
+            <nav className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-4 sm:px-6">
               {navLinks.map(({ to, labelKey }, index) => (
                 <motion.div
                   key={to}

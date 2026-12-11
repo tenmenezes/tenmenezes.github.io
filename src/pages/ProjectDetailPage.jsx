@@ -1,169 +1,161 @@
-import { useParams, Link, Navigate } from 'react-router-dom'
+import { useParams, Navigate } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, Github } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { projects } from '../data/projects'
 import { useLocalized } from '../hooks/useLocalized'
-import { SmallBadge } from '../components/ui/Badge'
 import { DotPattern } from '../components/ui/dot-pattern'
-import { Safari } from '@/components/ui/safari'
-import { Iphone } from '@/components/ui/iphone'
-import { motion } from 'framer-motion'
-import { baseTransition } from '../motionConfig'
+import { ProjectScrollScene } from '../components/motion/ProjectScrollScene'
+import { TransitionLink } from '../components/motion/TransitionLink'
+
+const buttonBase =
+  'inline-flex h-11 items-center gap-2 rounded-xl border px-5 text-[0.7rem] font-medium uppercase tracking-[0.2em] transition-colors'
 
 export function ProjectDetailPage() {
   const { slug } = useParams()
   const { t } = useTranslation()
   const { l } = useLocalized()
-  const project = projects.find((p) => p.slug === slug)
+  const index = projects.findIndex((p) => p.slug === slug)
+  const project = projects[index]
 
   if (!project) return <Navigate to="/projects" replace />
 
-  const { role, year, tags, details, preview, liveURL, githubURL } = project
+  const { role, year, details, preview, liveURL, githubURL } = project
+  const next = projects[(index + 1) % projects.length]
   // endereço exibido na barra do mockup, sem protocolo e barra final
   const displayURL = liveURL?.replace(/^https?:\/\//, '').replace(/\/$/, '')
   const title = l(project.title)
-  const summary = l(project.summary)
-  const description = l(project.description)
   const highlights = l(project.highlights)
 
   return (
     <main className="bg-background">
-      {/* Header */}
-      <section className="relative overflow-hidden border-b border-border/60 bg-gradient-to-b from-background via-background to-muted/30">
+      {/* Cabeçalho curto: o que é, de quando, em uma frase */}
+      <section className="relative overflow-hidden bg-gradient-to-b from-background via-background to-muted/30">
         <DotPattern
           cr={1.2}
-          className="absolute inset-0 z-0 text-neutral-700/70 opacity-100 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)] dark:text-neutral-400/35"
+          className="absolute inset-0 z-0 text-neutral-400/60 opacity-100 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)] dark:text-neutral-400/35"
         />
-        <div className="relative z-10 mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-0 lg:py-20">
-          <Link
+        <div className="relative z-10 mx-auto max-w-5xl px-4 pb-10 pt-12 sm:px-6 xl:px-0 lg:pt-16">
+          <TransitionLink
             to="/projects"
+            state={{ from: slug }}
+            morphSource="page"
             className="mb-8 inline-flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground transition-colors hover:text-foreground"
           >
             <ArrowLeft className="h-3 w-3" />
             {t('projects.backToAll')}
-          </Link>
+          </TransitionLink>
 
-          <div className="flex flex-wrap items-start justify-between gap-6">
-            <div className="space-y-4">
-              <div className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
-                {role} — {year}
-              </div>
-              <h1 className="text-2xl font-medium uppercase tracking-[0.2em] text-foreground">
-                {title}
-              </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-muted-foreground text-justify">
-                {summary}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <SmallBadge key={tag}>{tag}</SmallBadge>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-x-8 gap-y-4 text-[0.65rem] uppercase tracking-[0.2em]">
-              {details.map(({ label, value }) => (
-                <div key={l(label)} className="space-y-1">
-                  <div className="text-muted-foreground/70">{l(label)}</div>
-                  <div className="text-foreground">{l(value)}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
+            {role} · {year}
+          </p>
+          <h1 className="mt-3 text-2xl font-medium uppercase tracking-[0.2em] text-foreground sm:text-3xl">
+            {title}
+          </h1>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            {l(project.summary)}
+          </p>
         </div>
       </section>
 
-      {/* Content & Action Buttons */}
-      <section className="border-b border-border/60">
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-0 lg:py-16">
-          <div className="grid gap-10 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
-              <div className="space-y-4">
-                <p className="text-[0.7rem] uppercase tracking-[0.3em] text-muted-foreground">
-                  {t('projects.overview')}
-                </p>
-                <p className="text-sm leading-relaxed text-muted-foreground text-justify">
-                  {description}
-                </p>
-              </div>
+      {/* O trabalho vem primeiro: o site no ar, logo abaixo do título, rolando com a página.
+          key: ao ir para o próximo projeto a cena (pin e imagens) é recriada do zero */}
+      <ProjectScrollScene
+        key={slug}
+        preview={preview}
+        url={displayURL}
+        label={t('projects.mockupAlt', { title })}
+      />
 
-              {/* Botões de Ação Reposicionados para melhor UX */}
-              <div className="flex flex-wrap gap-3 pt-4">
-                {liveURL && (
-                  <a
-                    href={liveURL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md border border-border bg-foreground px-5 py-2.5 text-[0.65rem] uppercase tracking-[0.2em] text-background transition hover:opacity-90"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    {t('projects.visit')}
-                  </a>
-                )}
-                {githubURL && (
-                  <a
-                    href={githubURL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-5 py-2.5 text-[0.65rem] uppercase tracking-[0.2em] text-foreground transition hover:bg-muted"
-                  >
-                    <Github className="h-3.5 w-3.5" />
-                    {t('projects.sourceCode')}
-                  </a>
-                )}
-              </div>
+      {/* Visão geral e destaques à esquerda; a ficha técnica à direita */}
+      <section className="border-y border-border/60">
+        <div className="mx-auto grid max-w-5xl gap-12 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:px-0 lg:py-16">
+          <div className="space-y-10">
+            <div className="space-y-4">
+              <h2 className="text-[0.7rem] uppercase tracking-[0.3em] text-muted-foreground">
+                {t('projects.overview')}
+              </h2>
+              <p className="text-base leading-relaxed text-foreground/85">{l(project.description)}</p>
             </div>
 
             <div className="space-y-4">
-              <p className="text-[0.7rem] uppercase tracking-[0.3em] text-muted-foreground">
+              <h2 className="text-[0.7rem] uppercase tracking-[0.3em] text-muted-foreground">
                 {t('projects.highlights')}
-              </p>
+              </h2>
               <ul className="space-y-3">
                 {highlights.map((h) => (
-                  <li
-                    key={h}
-                    className="flex items-start gap-3 text-[0.7rem] leading-relaxed text-muted-foreground text-justify"
-                  >
-                    <span className="mt-2 h-px w-4 flex-shrink-0 bg-primary/50" />
+                  <li key={h} className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+                    <span aria-hidden="true" className="mt-[0.7em] h-px w-4 flex-shrink-0 bg-muted-foreground/60" />
                     {h}
                   </li>
                 ))}
               </ul>
             </div>
+
+            <div className="flex flex-wrap gap-3">
+              {liveURL && (
+                <a
+                  href={liveURL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${buttonBase} border-foreground bg-foreground text-background hover:bg-background hover:text-foreground`}
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  {t('projects.visit')}
+                </a>
+              )}
+              {githubURL && (
+                <a
+                  href={githubURL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${buttonBase} border-border bg-background text-foreground hover:bg-muted`}
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  {t('projects.sourceCode')}
+                </a>
+              )}
+            </div>
           </div>
+
+          <dl className="h-fit divide-y divide-border/60 rounded-xl border border-border/70">
+            {details.map(({ label, value }) => (
+              <div key={l(label)} className="space-y-1 px-5 py-4">
+                <dt className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">{l(label)}</dt>
+                <dd className="text-sm text-foreground">{l(value)}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* Preview: print do site no ar dentro dos mockups de navegador e celular */}
-      <section className="bg-muted/5 py-12 lg:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-0">
-          <figure
-            role="img"
-            aria-label={t('projects.mockupAlt', { title })}
-            className="relative pb-[8%] pr-[10%]"
+      {/* Saída da página: o próximo projeto, em vez de um beco sem saída */}
+      {next.slug !== slug && (
+        <section>
+          <TransitionLink
+            to={`/projects/${next.slug}`}
+            className="group mx-auto flex max-w-5xl items-center justify-between gap-6 px-4 py-12 sm:px-6 xl:px-0 lg:py-16"
           >
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={baseTransition}
-              className="drop-shadow-2xl"
-            >
-              <Safari url={displayURL} imageSrc={preview.desktop} />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ ...baseTransition, delay: 0.15 }}
-              className="absolute bottom-0 right-0 w-[24%] drop-shadow-2xl sm:w-[20%]"
-            >
-              <Iphone src={preview.mobile} />
-            </motion.div>
-          </figure>
-        </div>
-      </section>
+            <div className="space-y-2">
+              <p className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground">
+                {t('projects.nextProject')}
+              </p>
+              <p className="text-xl font-medium uppercase tracking-[0.2em] text-foreground transition-opacity group-hover:opacity-70 sm:text-2xl">
+                {l(next.title)}
+              </p>
+            </div>
+            <div className="hidden w-48 overflow-hidden rounded-lg border border-border/60 sm:block">
+              <img
+                src={next.preview.desktop}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                data-morph
+                className="aspect-[16/10] w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+              />
+            </div>
+          </TransitionLink>
+        </section>
+      )}
     </main>
   )
 }

@@ -26,7 +26,7 @@ export function NotFoundPage() {
                 className="absolute inset-0 [background-image:linear-gradient(hsl(var(--border)/0.5)_1px,transparent_1px),linear-gradient(90deg,hsl(var(--border)/0.5)_1px,transparent_1px)] [background-size:32px_32px]"
             />
 
-            <section className="relative mx-auto flex min-h-[72vh] max-w-5xl items-center px-4 py-16 sm:px-6 lg:px-0 lg:py-24">
+            <section className="relative mx-auto flex min-h-[72vh] max-w-5xl items-center px-4 py-16 sm:px-6 xl:px-0 lg:py-24">
                 <motion.div
                     initial={{ opacity: 0, y: 28, scale: 0.98 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}

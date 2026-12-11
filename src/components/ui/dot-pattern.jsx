@@ -1,38 +1,16 @@
-import React, { useEffect, useId, useRef, useState } from "react"
-import { motion } from "motion/react"
-
 import { cn } from "@/lib/utils"
 
 /**
- * DotPattern Component
+ * Fundo de pontos em CSS puro (radial-gradient repetido), com a mesma API e aparência
+ * do DotPattern do Magic UI.
  *
- * A React component that creates an animated or static dot pattern background using SVG.
- * The pattern automatically adjusts to fill its container and can optionally display glowing dots.
+ * A versão original desenhava cada ponto como um <motion.circle>: ~2.000 componentes num
+ * cabeçalho de 1440px, montados num efeito logo após a renderização. Era o trabalho que
+ * travava a View Transition entre a lista e a página do projeto. Nenhum uso ligava o brilho
+ * (glow), então os pontos nunca se moviam: um gradiente faz o mesmo sem custo de JavaScript.
  *
- * @component
- *
- * @see DotPatternProps for the props interface.
- *
- * @example
- * // Basic usage
- * <DotPattern />
- *
- * // With glowing effect and custom spacing
- * <DotPattern
- *   width={20}
- *   height={20}
- *   glow={true}
- *   className="opacity-50"
- * />
- *
- * @notes
- * - The component is client-side only ("use client")
- * - Automatically responds to container size changes
- * - When glow is enabled, dots will animate with random delays and durations
- * - Uses Motion for animations
- * - Dots color can be controlled via the text color utility classes
+ * A cor vem de currentColor, então classes como text-neutral-700/70 continuam funcionando.
  */
-
 export function DotPattern({
   width = 16,
   height = 16,
@@ -42,84 +20,27 @@ export function DotPattern({
   cy = 1,
   cr = 1,
   className,
-  glow = false,
+  style,
   ...props
 }) {
-  const id = useId()
-  const containerRef = useRef(null)
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
-
-  useEffect(() => {
-    const updateDimensions = () => {
-      if (containerRef.current) {
-        const { width, height } = containerRef.current.getBoundingClientRect()
-        setDimensions({ width, height })
-      }
-    }
-
-    updateDimensions()
-    window.addEventListener("resize", updateDimensions)
-    return () => window.removeEventListener("resize", updateDimensions);
-  }, [])
-
-  const dots = Array.from({
-    length:
-      Math.ceil(dimensions.width / width) *
-      Math.ceil(dimensions.height / height),
-  }, (_, i) => {
-    const col = i % Math.ceil(dimensions.width / width)
-    const row = Math.floor(i / Math.ceil(dimensions.width / width))
-    return {
-      x: col * width + cx + x,
-      y: row * height + cy + y,
-      delay: Math.random() * 5,
-      duration: Math.random() * 3 + 2,
-    };
-  })
+  // O centro do ponto fica afastado da borda da célula para ele não ser cortado,
+  // e a posição do fundo compensa esse afastamento
+  const pad = cr + 0.5
 
   return (
-    <svg
-      ref={containerRef}
+    <div
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute inset-0 h-full w-full text-neutral-400/80",
         className
       )}
-      {...props}>
-      <defs>
-        <radialGradient id={`${id}-gradient`}>
-          <stop offset="0%" stopColor="currentColor" stopOpacity="1" />
-          <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      {dots.map((dot) => (
-        <motion.circle
-          key={`${dot.x}-${dot.y}`}
-          cx={dot.x}
-          cy={dot.y}
-          r={cr}
-          fill={glow ? `url(#${id}-gradient)` : "currentColor"}
-          initial={glow ? { opacity: 0.4, scale: 1 } : {}}
-          animate={
-            glow
-              ? {
-                  opacity: [0.4, 1, 0.4],
-                  scale: [1, 1.5, 1],
-                }
-              : {}
-          }
-          transition={
-            glow
-              ? {
-                  duration: dot.duration,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  delay: dot.delay,
-                  ease: "easeInOut",
-                }
-              : {}
-          } />
-      ))}
-    </svg>
-  );
+      style={{
+        backgroundImage: `radial-gradient(circle at ${pad}px ${pad}px, currentColor ${cr}px, transparent ${cr + 0.6}px)`,
+        backgroundSize: `${width}px ${height}px`,
+        backgroundPosition: `${x + cx - pad}px ${y + cy - pad}px`,
+        ...style,
+      }}
+      {...props}
+    />
+  )
 }

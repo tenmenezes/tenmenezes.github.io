@@ -4,6 +4,11 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx,ts,tsx}'],
   theme: {
     extend: {
+      // Telas baixas (celular pequeno, notebook com a janela reduzida): as cenas presas à rolagem
+      // ocupam a altura toda e precisam de uma versão mais compacta
+      screens: {
+        short: { raw: '(max-height: 700px)' },
+      },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',

@@ -9,21 +9,22 @@ export function MarkdownContent({ content }) {
       rehypePlugins={[rehypeSanitize]}
       components={{
         h2: ({ children }) => (
-          <h2 className="mt-8 mb-3 text-sm font-medium uppercase tracking-[0.2em] text-foreground">
+          // Intertítulo maior que o corpo e em caixa normal: o esqueleto do texto se lê na rolagem
+          <h2 className="mb-4 mt-12 text-xl font-medium tracking-tight text-foreground sm:text-2xl">
             {children}
           </h2>
         ),
         p: ({ children }) => (
-          <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+          <p className="mb-5 text-base leading-7 text-foreground/80 sm:text-[1.0625rem] sm:leading-8">
             {children}
           </p>
         ),
         ul: ({ children }) => (
-          <ul className="mb-4 list-disc pl-5 text-sm text-muted-foreground">
+          <ul className="mb-5 list-disc space-y-1 pl-5 text-base leading-7 text-foreground/80 marker:text-muted-foreground sm:text-[1.0625rem] sm:leading-8">
             {children}
           </ul>
         ),
-        li: ({ children }) => <li className="mb-1">{children}</li>,
+        li: ({ children }) => <li className="pl-1">{children}</li>,
         strong: ({ children }) => (
           <strong className="font-semibold text-foreground">{children}</strong>
         ),
@@ -36,7 +37,7 @@ export function MarkdownContent({ content }) {
 
           if (!isBlock) {
             return (
-              <code className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[0.75rem] text-foreground">
+              <code className="rounded-md border border-border/60 bg-muted/40 px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">
                 {codeString}
               </code>
             )
