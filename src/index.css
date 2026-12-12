@@ -192,3 +192,16 @@
     animation: none !important;
   }
 }
+
+/* Preenchimento automático do navegador: o Chrome pinta o campo de azul, fora da paleta.
+   O fundo vira o cinza do tema (muted: 15% no escuro, 96% no claro) e o texto segue o tema. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill {
+  -webkit-text-fill-color: hsl(var(--foreground));
+  caret-color: hsl(var(--foreground));
+  -webkit-box-shadow: 0 0 0 1000px hsl(var(--muted)) inset;
+  box-shadow: 0 0 0 1000px hsl(var(--muted)) inset;
+  transition: background-color 9999s ease-out 0s;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
-import { LoaderPinwheelIcon, Mail } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowDown, Mail } from 'lucide-react'
+import socialNetwork from '../../assets/illustrations/social-network.svg'
 import { useDocumentTheme } from '../../hooks/useDocumentTheme'
 import { fadeUp, baseTransition, staggerContainer } from '../../motionConfig'
 
@@ -8,6 +9,11 @@ import emailjs from '@emailjs/browser';
 import ReCAPTCHA from 'react-google-recaptcha';
 import { toast } from 'sonner'
 import { useTranslation } from 'react-i18next'
+
+const labelClass = 'text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground'
+const fieldClass =
+  // No escuro, campo preenchido (digitado ou autopreenchido) fica no cinza do tema
+  'w-full rounded-xl border border-border/70 bg-background/80 px-4 text-foreground transition-colors placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/50 dark:[&:not(:placeholder-shown)]:bg-muted'
 
 export function ContactSection() {
   const { t, i18n } = useTranslation()
@@ -21,6 +27,11 @@ export function ContactSection() {
     })
 
   const [sent, setSent] = useState(false)
+  // 'contact': nome e e-mail · 'message': a mensagem, o captcha e o envio
+  const [step, setStep] = useState('contact')
+  const messageRef = useRef(null)
+  const reduceMotion = useReducedMotion()
+  const expand = reduceMotion ? { duration: 0 } : { duration: 0.55, ease: [0.65, 0, 0.35, 1] }
   const [captcha, setCaptcha] = useState(null)
   const recaptchaRef = useRef(null)
 
@@ -84,11 +95,32 @@ export function ContactSection() {
     setForm((prev) => ({ ...prev, [e.target.id]: e.target.value }))
 
 
+  // Só abre a mensagem com nome e e-mail válidos, para o erro aparecer no campo certo
+  const goToMessage = () => {
+    if (!form.name.trim() || !form.email.trim()) {
+      toast.info(t('contact.toast.fillAll'))
+      document.getElementById(form.name.trim() ? 'email' : 'name')?.focus()
+      return
+    }
+    if (!emailRegex.test(form.email)) {
+      toast.error(t('contact.toast.invalidEmail'))
+      document.getElementById('email')?.focus()
+      return
+    }
+    setStep('message')
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
-        
+
     // honeypot
     if(form.company) return
+
+    // Enter no nome ainda está na primeira etapa: avança em vez de enviar
+    if(step === 'contact') {
+      goToMessage()
+      return
+    }
 
     // validação básica
     if(!form.name || !form.email || !form.project) {
@@ -196,12 +228,12 @@ export function ContactSection() {
         </div>
 
         <motion.div
-          className="rounded-xl border border-border/70 bg-background/70 p-5 shadow-2xl"
+          className="overflow-hidden rounded-3xl border border-border/70 bg-background/70 shadow-2xl"
           variants={fadeUp}
           transition={{ ...baseTransition, delay: 0.15 }}
         >
           {sent ? (
-            <div className="py-10 text-center">
+            <div className="px-6 py-14 text-center">
               <p className="text-[0.7rem] uppercase tracking-[0.3em] text-muted-foreground">
                 {t('contact.sentEyebrow')}
               </p>
@@ -210,106 +242,186 @@ export function ContactSection() {
               </p>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+            <div className="grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+              {/* Lado esquerdo: o que fazer e em que etapa a pessoa está */}
+              <div className="flex flex-col gap-3 border-b border-border/60 p-6 sm:p-8 md:border-b-0 md:border-r">
+                <p className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground" aria-live="polite">
+                  {t('contact.step', { current: step === 'contact' ? 1 : 2, total: 2 })}
+                </p>
+                <h3 className="text-xl font-medium tracking-tight text-foreground sm:text-2xl">
+                  {t('contact.formTitle')}
+                </h3>
+                <p className="max-w-xs text-[0.8rem] leading-relaxed text-muted-foreground">
+                  {t('contact.formDescription')}
+                </p>
 
-              {/* Honeypot invisível pra prevenção de bots */}
-              
-              <input 
-                type="text"
-                id='company'
-                value={form.company}
-                onChange={handleChange}
-                style={{ display: 'none' }}
-               />
+                {/* Quando o card cresce para a mensagem, o espaço que sobra à esquerda recebe a
+                    ilustração (SVG animado em SMIL, só baixado nesta etapa). Fundo e linhas recoloridos em cinza para
+                    seguir a paleta monocromática; no celular as colunas empilham e não sobra espaço.
+                    Com movimento reduzido ela não aparece, já que a animação de um <img> não pausa. */}
+                <AnimatePresence>
+                  {step === 'message' && (
+                    <motion.div
+                      key="plane"
+                      className="mt-auto hidden md:block motion-reduce:md:hidden"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1, transition: { duration: 0.6, delay: reduceMotion ? 0 : 0.35 } }}
+                      exit={{ opacity: 0, transition: { duration: 0.2 } }}
+                    >
+                      <img
+                        src={socialNetwork}
+                        alt=""
+                        aria-hidden="true"
+                        decoding="async"
+                        className="pointer-events-none mx-auto aspect-square w-full max-w-[18rem]"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="name"
-                  className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground"
-                >
-                  {t('contact.nameLabel')}
-                </label>
+              {/* Lado direito: primeiro nome e e-mail; a mensagem só abre na segunda etapa */}
+              <form onSubmit={handleSubmit} noValidate className="p-6 sm:p-8">
+                {/* Honeypot invisível pra prevenção de bots */}
                 <input
-                  id="name"
-                  value={form.name}
+                  type="text"
+                  id="company"
+                  value={form.company}
                   onChange={handleChange}
-                  placeholder={t('contact.namePlaceholder')}
-                  required
-                  className="h-9 w-full rounded-md border border-border/70 bg-background/80 px-3 py-1 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  style={{ display: 'none' }}
                 />
-              </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="email"
-                  className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground"
-                >
-                  {t('contact.emailLabel')}
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  value={form.email}
-                  onChange={handleChange}
-                  placeholder={t('contact.emailPlaceholder')}
-                  required
-                  className="h-9 w-full rounded-md border border-border/70 bg-background/80 px-3 py-1 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
-                />
-              </div>
+                <div className="space-y-5">
+                  <div className="space-y-1.5">
+                    <label htmlFor="name" className={labelClass}>
+                      {t('contact.nameLabel')}
+                    </label>
+                    {/* O nome é o primeiro passo, então é o campo de maior peso */}
+                    <input
+                      id="name"
+                      value={form.name}
+                      onChange={handleChange}
+                      placeholder={t('contact.namePlaceholder')}
+                      autoComplete="name"
+                      required
+                      className={`${fieldClass} h-14 text-lg`}
+                    />
+                  </div>
 
-              <div className="space-y-1.5 sm:col-span-2">
-                <label
-                  htmlFor="project"
-                  className="text-[0.65rem] uppercase tracking-[0.25em] text-muted-foreground"
-                >
-                  {t('contact.projectLabel')}
-                </label>
-                <textarea
-                  id="project"
-                  rows={4}
-                  value={form.project}
-                  onChange={handleChange}
-                  placeholder={t('contact.projectPlaceholder')}
-                  required
-                  className="w-full rounded-md border border-border/70 bg-background/80 px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
-                />
-              </div>
+                  <div className="flex items-end gap-3">
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <label htmlFor="email" className={labelClass}>
+                        {t('contact.emailLabel')}
+                      </label>
+                      <input
+                        id="email"
+                        type="email"
+                        value={form.email}
+                        onChange={handleChange}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && step === 'contact') {
+                            e.preventDefault()
+                            goToMessage()
+                          }
+                        }}
+                        placeholder={t('contact.emailPlaceholder')}
+                        autoComplete="email"
+                        required
+                        className={`${fieldClass} h-11 text-sm`}
+                      />
+                    </div>
 
-            {/* CAPTCHA */}
+                    <AnimatePresence initial={false}>
+                      {step === 'contact' && (
+                        <motion.button
+                          key="next"
+                          type="button"
+                          onClick={goToMessage}
+                          aria-label={t('contact.next')}
+                          title={t('contact.next')}
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          transition={{ duration: 0.2 }}
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-foreground text-background transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                        >
+                          <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                        </motion.button>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
 
-            {/* A partir de md o captcha (304px fixos) e o botão dividem a mesma linha */}
-            <div className='sm:col-span-2 md:col-span-1'>
-              {/* sem sitekey o grecaptcha lança erro a cada re-render e derruba a página inteira */}
-              {captchaSiteKey ? (
-                // key força remontar o widget no idioma escolhido
-                <ReCAPTCHA
-                  ref={recaptchaRef}
-                  key={`${lang}-${captchaTheme}-${captchaSize}`}
-                  theme={captchaTheme}
-                  size={captchaSize}
-                  hl={lang === 'en' ? 'en' : 'pt-BR'}
-                  sitekey={captchaSiteKey}
-                  onChange={(value) => setCaptcha(value)}
-                  onExpired={() => setCaptcha(null)}
-                />
-              ) : (
-                import.meta.env.DEV && (
-                  <p className="rounded-md border border-dashed border-border/70 px-3 py-2 text-[0.7rem] text-muted-foreground">
-                    {t('contact.notConfigured', { vars: missingEnv.join(', ') })}
-                  </p>
-                )
-              )}
+                {/* Segunda etapa: o card cresce suavemente para dar espaço à mensagem */}
+                <AnimatePresence initial={false}>
+                  {step === 'message' && (
+                    <motion.div
+                      key="message"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={expand}
+                      onAnimationComplete={() => messageRef.current?.focus({ preventScroll: true })}
+                      className="overflow-hidden"
+                    >
+                      <div className="space-y-5 pt-5">
+                        <div className="space-y-1.5">
+                          <label htmlFor="project" className={labelClass}>
+                            {t('contact.projectLabel')}
+                          </label>
+                          <textarea
+                            ref={messageRef}
+                            id="project"
+                            rows={6}
+                            value={form.project}
+                            onChange={handleChange}
+                            placeholder={t('contact.projectPlaceholder')}
+                            required
+                            className={`${fieldClass} resize-y py-3 text-sm`}
+                          />
+                        </div>
+
+                        {/* O captcha tem 304px fixos; a partir de lg ele divide a linha com o botão */}
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                          <div>
+                            {/* sem sitekey o grecaptcha lança erro a cada re-render e derruba a página inteira */}
+                            {captchaSiteKey ? (
+                              // key força remontar o widget no idioma e tema escolhidos
+                              <ReCAPTCHA
+                                ref={recaptchaRef}
+                                key={`${lang}-${captchaTheme}-${captchaSize}`}
+                                theme={captchaTheme}
+                                size={captchaSize}
+                                hl={lang === 'en' ? 'en' : 'pt-BR'}
+                                sitekey={captchaSiteKey}
+                                onChange={(value) => setCaptcha(value)}
+                                onExpired={() => setCaptcha(null)}
+                              />
+                            ) : (
+                              import.meta.env.DEV && (
+                                <p className="rounded-xl border border-dashed border-border/70 px-3 py-2 text-[0.7rem] text-muted-foreground">
+                                  {t('contact.notConfigured', { vars: missingEnv.join(', ') })}
+                                </p>
+                              )
+                            )}
+                          </div>
+
+                          <button
+                            type="submit"
+                            className="inline-flex items-center justify-center rounded-full border border-border bg-foreground px-6 py-3 text-[0.7rem] font-medium uppercase tracking-[0.25em] text-background shadow-sm transition-all hover:bg-background hover:text-foreground hover:shadow-xl"
+                          >
+                            {t('contact.submit')}
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </form>
             </div>
-
-              <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-end md:col-span-1 md:self-end">
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center rounded-xl border border-border bg-foreground px-6 py-2 text-[0.7rem] font-medium uppercase tracking-[0.25em] text-background shadow-sm transition-all hover:bg-background hover:text-foreground hover:shadow-xl"
-                >                    
-                    {t('contact.submit')}
-                </button>
-              </div>
-            </form>
           )}
         </motion.div>
       </motion.div>

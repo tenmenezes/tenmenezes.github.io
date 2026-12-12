@@ -16,11 +16,13 @@ export function HeroZoomOut({ hero, children }) {
   const stickyRef = useRef(null)
   const frameRef = useRef(null)
   const sheetRef = useRef(null)
+  const shadeRef = useRef(null)
 
   useLayoutEffect(() => {
     const sticky = stickyRef.current
     const frame = frameRef.current
     const sheet = sheetRef.current
+    const shade = shadeRef.current
 
     // Hero mais alto que a tela (celular): ele rola até o fim antes de prender,
     // para que nenhuma parte dele fique escondida sob as seções seguintes.
@@ -34,22 +36,19 @@ export function HeroZoomOut({ hero, children }) {
 
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(
-        frame,
-        { scale: 1, borderRadius: 0, opacity: 1 },
-        {
-          scale: 0.88,
-          borderRadius: 28,
-          opacity: 0.35,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: sheet,
-            start: 'top bottom',
-            end: `top top+=${NAV_HEIGHT}`,
-            scrub: 0.6,
-          },
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sheet,
+          start: 'top bottom',
+          end: `top top+=${NAV_HEIGHT}`,
+          scrub: 0.6,
         },
-      )
+      })
+      tl.fromTo(frame, { scale: 1, borderRadius: 0 }, { scale: 0.88, borderRadius: 28, ease: 'none' }, 0)
+      // Fade force: o escurecimento começa junto com a rolagem e acelera conforme as seções
+      // cobrem o hero (curva quadrática: ~23% na metade, ~52% aos 75%, ~75% aos 90%).
+      // expo.in deixava tudo para os últimos 10% e o hero parecia não mudar.
+      tl.fromTo(shade, { opacity: 0 }, { opacity: 0.92, ease: 'power1.in' }, 0)
     })
 
     // Coberto por inteiro, o hero deixa de ser pintado (a grade animada para de custar).
@@ -71,8 +70,14 @@ export function HeroZoomOut({ hero, children }) {
   return (
     <>
       <div ref={stickyRef} className="sticky z-0">
-        <div ref={frameRef} className="origin-[50%_35%] overflow-hidden will-change-transform">
+        <div ref={frameRef} className="relative origin-[50%_35%] overflow-hidden will-change-transform">
           {hero}
+          {/* Preto nos dois temas: a ideia é a cena apagando, não sumindo no fundo */}
+          <div
+            ref={shadeRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-black opacity-0"
+          />
         </div>
       </div>
 

@@ -80,6 +80,11 @@ const pt = {
     projectLabel: 'Detalhes do projeto',
     projectPlaceholder: 'Compartilhe contexto, prazos e quaisquer links que possam ajudar.',
     submit: 'Enviar mensagem',
+    formTitle: 'Preencha os campos',
+    formDescription:
+      'Preencha os campos para que a sua mensagem chegue até mim com um jeito de eu te responder.',
+    step: 'Etapa {{current}} de {{total}}',
+    next: 'Continuar para a mensagem',
     notConfigured: 'Modo dev: reCAPTCHA/EmailJS não configurados. Variáveis ausentes no .env: {{vars}}',
     toast: {
       notConfigured: 'Formulário indisponível no momento. Envie um e-mail direto.',

@@ -80,6 +80,11 @@ const en = {
     projectLabel: 'Project details',
     projectPlaceholder: 'Share context, deadlines and any links that might help.',
     submit: 'Send message',
+    formTitle: 'Fill in the fields',
+    formDescription:
+      'Fill in the fields so your message reaches me with a way for me to reply to you.',
+    step: 'Step {{current}} of {{total}}',
+    next: 'Continue to the message',
     notConfigured: 'Dev mode: reCAPTCHA/EmailJS not configured. Missing .env variables: {{vars}}',
     toast: {
       notConfigured: 'Form unavailable right now. Please send an email directly.',
